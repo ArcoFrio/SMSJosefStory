@@ -128,7 +128,7 @@ Say you want to replace exactly one character's bust. Here's the whole thing.
 
 ### 1. Set the project up
 
-Target **.NET Framework 4.8**, output type **Library**. Reference the DLLs in [`Libraries/`](Libraries/) — at minimum `BepInEx.dll`, `0Harmony.dll`, `Assembly-CSharp.dll`, and the `UnityEngine.*Module` DLLs you touch. Point `OutputPath` at your game's `BepInEx/plugins/` folder so every build deploys itself.
+Target **.NET Framework 4.8**, output type **Library**. Reference the DLLs of your own game install (`Starmaker Story_Data\Managed` and `BepInEx\core`) — at minimum `BepInEx.dll`, `0Harmony.dll`, `Assembly-CSharp.dll`, and the `UnityEngine.*Module` DLLs you touch. Point `OutputPath` at your game's `BepInEx/plugins/` folder so every build deploys itself.
 
 ### 2. Add your PNG as an embedded resource
 
@@ -145,7 +145,7 @@ The runtime name is your root namespace plus the path with backslashes turned in
 
 ### 3. Find your target's hierarchy path
 
-You cannot guess these. Use the scene dumps in [`Reference Only (DO NOT MODIFY)/`](SMSJosefStory/Reference%20Only%20%28DO%20NOT%20MODIFY%29/) — `InitialHierarchy_CoreGameScene_1.8.txt` is the entire object tree of the main scene, and it is the single most useful file in this repo. Ctrl-F for a character name and read off the path. [`Debugging.cs`](SMSJosefStory/Debugging.cs) has reflection-based printers for dumping conditions, triggers, and dialogue trees at runtime when the static dump isn't enough.
+You cannot guess these. Look at the running game with [UnityExplorer](https://github.com/sinai-dev/UnityExplorer): search for a character name in its object explorer and read off the path. [`Debugging.cs`](SMSJosefStory/Debugging.cs) has reflection-based printers for dumping conditions, triggers, and dialogue trees at runtime.
 
 ### 4. Write the plugin
 
@@ -228,9 +228,22 @@ Build, launch, and check `BepInEx/LogOutput.log`. If the sprite is missing, the 
 git clone https://github.com/ArcoFrio/SMSJosefStory.git
 ```
 
-Open `SMSJosefStory.sln` in Visual Studio and build. Set the Debug `OutputPath` to your own `BepInEx/plugins/` folder first — the one committed in the `.csproj` is a local path and definitely not yours.
+You need Starmaker Story with BepInEx installed. The game's files are not in this repo: the build reads them from your install.
 
-Requires a Starmaker Story install with BepInEx set up. Game assemblies are in `Libraries/` and are needed to compile against.
+1. Say where your game is, in the file `%USERPROFILE%\.sms\game.props`:
+
+   ```xml
+   <Project>
+     <PropertyGroup>
+       <StarmakerGame>C:\path\to\Starmaker Story</StarmakerGame>
+     </PropertyGroup>
+   </Project>
+   ```
+
+   Or give it to MSBuild: `-p:StarmakerGame="C:\path\to\Starmaker Story"`.
+2. Open `SMSJosefStory.sln` in Visual Studio and build. Debug goes into the game's `BepInEx/plugins/`, Release into `bin/Release/`.
+
+No game on this PC? Put copies of its DLLs, `BepInEx.dll` and `0Harmony.dll` in a folder named `Libraries`. Git ignores it.
 
 ## Repo layout
 
@@ -240,7 +253,3 @@ Requires a Starmaker Story install with BepInEx set up. Game assemblies are in `
 | `SMSJosefStory/Debugging.cs` | Runtime reflection dumpers for reverse-engineering the game |
 | `SMSJosefStory/Textures/` | Embedded art — busts, masks, menu, scenes |
 | `SMSJosefStory/Audio/` | `Hmmm.ogg` |
-| `SMSJosefStory/Reference Only (DO NOT MODIFY)/` | Decompiled game classes + full scene hierarchy dumps |
-| `Libraries/` | Game and Unity assemblies to compile against |
-
-The `Reference Only` folder is exactly what the name says — it's there so you can read how the game works and so your IDE can resolve types. Nothing in it is compiled into the mod.
